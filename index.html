@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Smart AI – Free</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f31;--muted:#a9b5c8;--accent:#55d6be}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f7fb;font:16px system-ui, sans-serif}
+header{padding:18px 16px;background:#101827;position:sticky;top:0;z-index:5;border-bottom:1px solid #29364c}
+h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+nav{display:flex;gap:8px;padding:12px;overflow:auto;background:#0e1727;position:sticky;top:72px;z-index:4}
+nav button,.btn{border:0;border-radius:12px;padding:11px 14px;background:#26354d;color:white;font-weight:650}
+nav button.active,.primary{background:var(--accent);color:#06251f}
+main{padding:14px;max-width:850px;margin:auto}.panel{display:none;background:var(--panel);border:1px solid #2b3950;border-radius:18px;padding:16px;margin-bottom:14px}.panel.active{display:block}
+h2{font-size:19px;margin:0 0 12px}p.note{color:var(--muted);font-size:13px;line-height:1.5}
+input,textarea,select{width:100%;padding:12px;border-radius:11px;border:1px solid #40516b;background:#0c1524;color:white;margin:7px 0}
+button{cursor:pointer}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+#photo{width:100%;max-height:55vh;object-fit:contain;background:#070b12;border-radius:12px;margin-top:10px}
+canvas{max-width:100%;border-radius:12px;background:#070b12}
+label{display:block;color:var(--muted);font-size:13px;margin-top:10px}
+.chat{height:250px;overflow:auto;background:#0b1423;padding:12px;border-radius:12px;margin-bottom:10px}
+.msg{padding:9px 12px;border-radius:12px;margin:7px 0;max-width:90%;white-space:pre-wrap}.user{background:#244b57;margin-left:auto}.bot{background:#27334a}
+small{color:var(--muted)}footer{text-align:center;color:#8492a8;padding:18px;font-size:12px}
+</style>
+</head>
+<body>
+<header><h1>✨ Smart AI – Free</h1><p>फोन पर चलने वाला मुफ्त टूलकिट • इंटरनेट/API शुल्क नहीं</p><button id="installBtn" class="btn" hidden>ऐप इंस्टॉल करें</button></header>
+<nav>
+<button class="active" data-tab="home">होम</button><button data-tab="chat">हिंदी सहायक</button><button data-tab="photo">फोटो एडिटर</button><button data-tab="gif">GIF / एनिमेशन</button><button data-tab="voice">आवाज़</button>
+</nav>
+<main>
+<section id="home" class="panel active">
+<h2>Smart AI में आपका स्वागत है</h2>
+<p>यह फ्री मोबाइल ऐप है। इसमें फोटो एडिटिंग, हिंदी वॉइस, कमांड और एनिमेशन टूल हैं। कोई API key या भुगतान नहीं चाहिए।</p>
+<div class="row"><button class="btn primary" onclick="tab('photo')">फोटो एडिट करें</button><button class="btn" onclick="tab('chat')">हिंदी सहायक खोलें</button></div>
+<p class="note">ध्यान दें: बिना इंटरनेट/बाहरी AI सेवा के यह ChatGPT जैसी ऑनलाइन AI चैट या टेक्स्ट से नई फोटो नहीं बना सकता। यह संस्करण फोन में स्थानीय रूप से काम करता है।</p>
+</section>
+<section id="chat" class="panel">
+<h2>हिंदी सहायक</h2><div class="chat" id="chatlog"><div class="msg bot">नमस्ते! मैं Smart AI का ऑफलाइन सहायक हूँ। फोटो एडिट, आवाज़, या ऐप के फीचर पूछें।</div></div>
+<div class="row"><input id="chatinput" placeholder="यहाँ लिखें, जैसे: फोटो एडिटर खोलो"><button class="btn primary" onclick="sendChat()">भेजें</button></div>
+<p class="note">यह बेसिक ऑफलाइन कमांड सहायक है; सामान्य ज्ञान के लिए इंटरनेट/AI सेवा चाहिए।</p>
+</section>
+<section id="photo" class="panel">
+<h2>फोटो एडिटर</h2><input id="file" type="file" accept="image/*">
+<img id="photo" alt="आपकी चुनी हुई फोटो यहाँ दिखेगी" hidden>
+<div id="editcontrols" hidden>
+<label>चमक <span id="bv">100</span>%</label><input id="bright" type="range" min="30" max="180" value="100">
+<label>कॉन्ट्रास्ट <span id="cv">100</span>%</label><input id="contrast" type="range" min="30" max="180" value="100">
+<label>संतृप्ति <span id="sv">100</span>%</label><input id="sat" type="range" min="0" max="200" value="100">
+<label>फिल्टर</label><select id="filter"><option value="none">Original</option><option value="grayscale(1)">Black & White</option><option value="sepia(1)">Sepia</option><option value="blur(1px)">Soft</option><option value="hue-rotate(80deg)">Color Shift</option></select>
+<div class="row"><button class="btn" onclick="resetPhoto()">रीसेट</button><button class="btn primary" onclick="downloadPhoto()">फोटो डाउनलोड</button></div></div>
+<canvas id="photoCanvas" hidden></canvas>
+</section>
+<section id="gif" class="panel">
+<h2>GIF / एनिमेशन निर्माता</h2><p class="note">फोटो चुनकर एनिमेटेड प्रीव्यू बनाएं। इस फ्री ऑफलाइन संस्करण में GIF फ़ाइल एन्कोडिंग शामिल नहीं है; वीडियो रिकॉर्डिंग समर्थित ब्राउज़र में WebM के रूप में सेव होगी।</p>
+<input id="animfile" type="file" accept="image/*">
+<canvas id="animCanvas" width="640" height="640"></canvas>
+<label>गति</label><input id="speed" type="range" min="1" max="10" value="5">
+<div class="row"><button class="btn primary" onclick="startAnim()">एनिमेशन चलाएँ</button><button class="btn" onclick="stopAnim()">रोकें</button></div>
+<div class="row"><button class="btn" onclick="recordAnim()">वीडियो रिकॉर्ड करें</button><a id="videoLink" class="btn" hidden download="smart-ai-animation.webm">वीडियो डाउनलोड</a></div>
+</section>
+<section id="voice" class="panel">
+<h2>हिंदी आवाज़</h2><p>माइक्रोफोन से बोलें और फोन से हिंदी में जवाब सुनें। ब्राउज़र/फोन में वॉइस सपोर्ट और अनुमति जरूरी है।</p>
+<div class="row"><button class="btn primary" onclick="listen()">🎙️ बोलें</button><button class="btn" onclick="speak('नमस्ते! Smart AI तैयार है।')">🔊 आवाज़ जाँचें</button></div>
+<textarea id="heard" rows="3" placeholder="आपकी बोली हुई बात यहाँ आएगी"></textarea><button class="btn" onclick="runVoiceCommand()">कमांड चलाएँ</button>
+</section>
+</main>
+<footer>Smart AI Free • डेटा आपके फोन में रहता है • API key नहीं चाहिए</footer>
+<script>
+function tab(id){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+let sourceImage=null;
+const img=document.getElementById('photo'), canvas=document.getElementById('photoCanvas'),ctx=canvas.getContext('2d');
+document.getElementById('file').onchange=e=>{let f=e.target.files[0];if(!f)return;let u=URL.createObjectURL(f);img.src=u;img.hidden=false;document.getElementById('editcontrols').hidden=false;img.onload=()=>{sourceImage=img;drawPhoto();};};
+['bright','contrast','sat','filter'].forEach(id=>document.getElementById(id).oninput=()=>{document.getElementById('bv').textContent=document.getElementById('bright').value;document.getElementById('cv').textContent=document.getElementById('contrast').value;document.getElementById('sv').textContent=document.getElementById('sat').value;drawPhoto();});
+function drawPhoto(){if(!sourceImage)return;let max=1800,s=Math.min(1,max/sourceImage.naturalWidth,max/sourceImage.naturalHeight);canvas.width=sourceImage.naturalWidth*s;canvas.height=sourceImage.naturalHeight*s;ctx.filter=`brightness(${bright.value}%) contrast(${contrast.value}%) saturate(${sat.value}%) ${filter.value}`;ctx.drawImage(sourceImage,0,0,canvas.width,canvas.height);ctx.filter='none';}
+function resetPhoto(){bright.value=contrast.value=sat.value=100;filter.value='none';drawPhoto();}
+function downloadPhoto(){drawPhoto();canvas.toBlob(b=>{let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='smart-ai-edited.jpg';a.click();},'image/jpeg',.94);}
+let animImg=null,animTimer=null,phase=0,recorder=null,chunks=[];
+const ac=document.getElementById('animCanvas'),ax=ac.getContext('2d');
+document.getElementById('animfile').onchange=e=>{let f=e.target.files[0];if(!f)return;animImg=new Image();animImg.onload=()=>drawAnim();animImg.src=URL.createObjectURL(f);};
+function drawAnim(){ax.clearRect(0,0,ac.width,ac.height);if(!animImg)return;let scale=Math.min(ac.width/animImg.width,ac.height/animImg.height)*(.88+.06*Math.sin(phase));let w=animImg.width*scale,h=animImg.height*scale;ax.drawImage(animImg,(ac.width-w)/2,(ac.height-h)/2,w,h);}
+function startAnim(){if(!animImg){alert('पहले फोटो चुनें');return;}stopAnim();animTimer=setInterval(()=>{phase+=.12*Number(speed.value);drawAnim();},40);}
+function stopAnim(){if(animTimer)clearInterval(animTimer);animTimer=null;}
+async function recordAnim(){if(!ac.captureStream||!window.MediaRecorder){alert('इस ब्राउज़र में वीडियो रिकॉर्डिंग सपोर्ट नहीं है।');return;}if(!animImg){alert('पहले फोटो चुनें');return;}startAnim();let stream=ac.captureStream(25);chunks=[];try{recorder=new MediaRecorder(stream,{mimeType:'video/webm'});}catch(e){recorder=new MediaRecorder(stream);}recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{let blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});let link=document.getElementById('videoLink');link.href=URL.createObjectURL(blob);link.hidden=false;};recorder.start();setTimeout(()=>{if(recorder&&recorder.state==='recording'){recorder.stop();stopAnim();}},4000);}
+function replyFor(t){t=t.toLowerCase();if(t.includes('फोटो')||t.includes('photo')){tab('photo');return 'फोटो एडिटर खोल दिया। फोटो चुनकर फिल्टर लगाएँ और डाउनलोड करें।';}if(t.includes('gif')||t.includes('एनिमेशन')){tab('gif');return 'एनिमेशन टूल खोल दिया। फोटो चुनें और एनिमेशन चलाएँ।';}if(t.includes('आवाज')||t.includes('बोल')){tab('voice');return 'आवाज़ वाला पेज खोल दिया। माइक्रोफोन बटन दबाएँ।';}if(t.includes('नमस्ते')||t.includes('हेलो'))return 'नमस्ते! बताइए, क्या करना है?';if(t.includes('मदद'))return 'फोटो एडिटर, एनिमेशन और हिंदी आवाज़ के बटन नीचे हैं।';return 'मैं इस ऑफलाइन संस्करण में फोटो एडिटर, एनिमेशन और आवाज़ वाले कमांड कर सकता हूँ। सामान्य AI सवालों के लिए ऑनलाइन AI सेवा चाहिए।';}
+function sendChat(){let inp=document.getElementById('chatinput'),t=inp.value.trim();if(!t)return;addMsg(t,'user');let r=replyFor(t);addMsg(r,'bot');inp.value='';}
+function addMsg(t,c){let d=document.createElement('div');d.className='msg '+c;d.textContent=t;document.getElementById('chatlog').appendChild(d);d.scrollIntoView();}
+function speak(t){if(!('speechSynthesis'in window)){alert('इस फोन/ब्राउज़र में आवाज़ सपोर्ट नहीं है');return;}let u=new SpeechSynthesisUtterance(t);u.lang='hi-IN';speechSynthesis.speak(u);}
+function listen(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('इस ब्राउज़र में वॉइस पहचान उपलब्ध नहीं। Chrome में कोशिश करें।');return;}let r=new SR();r.lang='hi-IN';r.onresult=e=>document.getElementById('heard').value=e.results[0][0].transcript;r.onerror=()=>alert('माइक्रोफोन अनुमति और इंटरनेट जाँचें।');r.start();}
+function runVoiceCommand(){let t=document.getElementById('heard').value;if(!t)return;let r=replyFor(t);speak(r);}
+
+let deferredInstall=null;const installBtn=document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;installBtn.hidden=false;});
+installBtn.addEventListener('click',async()=>{if(!deferredInstall){alert('Chrome मेनू ⋮ खोलें और Add to Home screen चुनें।');return;}deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;installBtn.hidden=true;});
+window.addEventListener('appinstalled',()=>{installBtn.hidden=true;});
+
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

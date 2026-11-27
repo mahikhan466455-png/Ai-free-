@@ -1,0 +1,7 @@
+{
+  "appId": "com.smartai.free",
+  "appName": "Smart AI Free",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": { "androidScheme": "https" }
+}
